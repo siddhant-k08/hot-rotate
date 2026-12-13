@@ -1,11 +1,8 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import { getConfig, maskSecret } from './lib/env.mjs';
 import { createOneClawClient, registerOneClawExitCounter } from './lib/1claw.mjs';
+import { writeRotationState } from './lib/state.mjs';
 import { color, formatTime, printBanner } from './lib/ui.mjs';
-
-const STATE_FILE = path.resolve(process.cwd(), '.rotation-state.json');
 
 function parseArgs(argv) {
   const args = {
@@ -29,11 +26,11 @@ function parseArgs(argv) {
       args.graceOverride = parsed;
       i += 1;
     } else if (token === '--help' || token === '-h') {
-      console.log('Usage: node rotate.mjs [--init] [--no-grace] [--grace <seconds>]');
+      console.log('Usage: node src/rotate.mjs [--init] [--no-grace] [--grace <seconds>]');
       process.exit(0);
     } else {
       console.error(color.red(`Unknown flag: ${token}`));
-      console.log('Usage: node rotate.mjs [--init] [--no-grace] [--grace <seconds>]');
+      console.log('Usage: node src/rotate.mjs [--init] [--no-grace] [--grace <seconds>]');
       process.exit(1);
     }
   }
@@ -155,21 +152,14 @@ async function main() {
     )
   );
 
-  fs.writeFileSync(
-    STATE_FILE,
-    JSON.stringify(
-      {
-        rotatedAtMs,
-        rotatedAtIso,
-        fromVersion: oldKeyVersion,
-        toVersion: putResult.keyVersion,
-        mode: args.noGrace ? 'no-grace' : args.init ? 'init' : 'grace',
-        graceSeconds,
-      },
-      null,
-      2
-    )
-  );
+  writeRotationState({
+    rotatedAtMs,
+    rotatedAtIso,
+    fromVersion: oldKeyVersion,
+    toVersion: putResult.keyVersion,
+    mode: args.noGrace ? 'no-grace' : args.init ? 'init' : 'grace',
+    graceSeconds,
+  });
 
   if (!oldKey || args.init) {
     if (oldKey && args.init) {

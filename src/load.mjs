@@ -1,9 +1,6 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { getConfig } from './lib/env.mjs';
+import { readRotationState } from './lib/state.mjs';
 import { color, formatTime, printBanner } from './lib/ui.mjs';
-
-const STATE_FILE = path.resolve(process.cwd(), '.rotation-state.json');
 
 function parseArgs(argv) {
   const args = { count: null, durationSec: null };
@@ -17,31 +14,16 @@ function parseArgs(argv) {
       args.durationSec = Number.parseInt(argv[i + 1], 10);
       i += 1;
     } else if (token === '--help' || token === '-h') {
-      console.log('Usage: node load.mjs [--count <n>] [--duration <seconds>]');
+      console.log('Usage: node src/load.mjs [--count <n>] [--duration <seconds>]');
       process.exit(0);
     } else {
       console.error(color.red(`Unknown flag: ${token}`));
-      console.log('Usage: node load.mjs [--count <n>] [--duration <seconds>]');
+      console.log('Usage: node src/load.mjs [--count <n>] [--duration <seconds>]');
       process.exit(1);
     }
   }
 
   return args;
-}
-
-function readRotationState(sinceMs) {
-  try {
-    if (!fs.existsSync(STATE_FILE)) {
-      return null;
-    }
-    const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-    if (typeof parsed?.rotatedAtMs === 'number' && parsed.rotatedAtMs >= sinceMs) {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 async function main() {

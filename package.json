@@ -3,16 +3,19 @@
   "version": "1.0.0",
   "description": "Zero-downtime API key hot-rotation demo backed by 1Claw HSM vaults",
   "type": "module",
+  "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
-    "mock": "node upstream-mock.mjs",
-    "api": "node api.mjs",
-    "load": "node load.mjs",
-    "init-key": "node rotate.mjs --init",
-    "rotate": "node rotate.mjs",
-    "rotate:bad": "node rotate.mjs --no-grace"
+    "mock": "node src/upstream-mock.mjs",
+    "api": "node src/api.mjs",
+    "load": "node src/load.mjs",
+    "init-key": "node src/rotate.mjs --init",
+    "rotate": "node src/rotate.mjs",
+    "rotate:bad": "node src/rotate.mjs --no-grace",
+    "test": "node --test",
+    "check": "node --check src/api.mjs src/load.mjs src/rotate.mjs src/upstream-mock.mjs src/lib/1claw.mjs src/lib/env.mjs src/lib/state.mjs src/lib/ui.mjs test/hot-rotate.test.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"
